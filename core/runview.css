@@ -1,0 +1,782 @@
+/* Match the board chrome. Keep terminal output selectable even in the app. */
+#workspaces,
+#workspaces button,
+#runCount:not([hidden]),
+#serviceStrip:not([hidden]),
+#serviceStrip button,
+.runGroupTitle,
+.runFilters,
+.runBranch,
+.runItem,
+#runGroup,
+#runGroup > div,
+#runHead,
+#runHead > div,
+#runHead strong,
+.runTools,
+#logFoot,
+.runCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#workspaces {
+  align-self: stretch;
+  gap: 2px;
+}
+#workspaces button {
+  position: relative;
+  height: 100%;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 550;
+  border-radius: 0;
+  padding-inline: 13px;
+}
+#workspaces button[aria-pressed='true'] {
+  color: var(--accent);
+}
+#workspaces button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 10px -1px;
+  height: 3px;
+  background: var(--brand);
+  border-radius: 3px;
+}
+#workspaces svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#runCount:not([hidden]) {
+  font: 600 12px/20px system-ui;
+  border-radius: 6px;
+  padding-inline: 6px;
+  background: var(--lane);
+  gap: 5px;
+}
+.runDot,
+#runCount::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--signal, #98a4b4);
+  flex: none;
+}
+.running {
+  --signal: light-dark(#12936f, #50d3a8);
+}
+.starting,
+.recovering,
+.stopping,
+.external {
+  --signal: light-dark(#cf800c, #eabc64);
+}
+.failed {
+  --signal: light-dark(#cc4738, #ff938a);
+}
+#runCount.failed {
+  color: var(--danger);
+}
+#serviceStrip:not([hidden]) {
+  flex: none;
+  margin: -6px 16px 11px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+#serviceStrip button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 6px;
+  padding: 4px 7px;
+}
+body.runtime :is(main, nav) {
+  display: none;
+}
+#runtimePage:not([hidden]) {
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(278px, 25vw, 410px) minmax(0, 1fr);
+  min-height: 0;
+}
+#runSidebar,
+#runWorkspace,
+#runConsole:not([hidden]),
+#runDock:not([hidden]) {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#runSidebar {
+  border-right: 1px solid var(--stroke);
+  background: var(--canvas);
+  padding: 0 14px;
+}
+.runGroupTitle {
+  min-height: 64px;
+  padding: 0 4px;
+}
+.runGroupTitle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+}
+.runGroupTitle svg,
+.runBranch svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#scanServices {
+  width: 32px;
+  padding: 0;
+  color: var(--muted);
+}
+#scanServices:hover {
+  color: var(--accent);
+}
+.runFilters {
+  margin: 0 3px 10px;
+}
+.runFilters select,
+.runFilters input,
+.runTools input,
+#runLabel,
+#runPort {
+  background-color: var(--control);
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  color: var(--text);
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.runFilters input {
+  flex: 1;
+}
+.runFilters select {
+  padding-right: 28px;
+}
+#runTree {
+  overflow: auto;
+  padding-bottom: 8px;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+#runTree p,
+#runEmpty {
+  margin: 36px auto;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+.runBranch,
+.runItem {
+  width: 100%;
+  text-align: left;
+  min-height: 36px;
+  padding-inline: 8px 10px;
+  font-variant-numeric: tabular-nums;
+  outline-offset: -2px;
+}
+.runBranch {
+  gap: 6px;
+}
+.runBranch:not(:first-child) {
+  margin-top: 6px;
+}
+.runBranch b {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.runBranch svg {
+  color: var(--muted);
+}
+.runBranch[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.runBranch:hover svg {
+  color: var(--accent);
+}
+.runBranch.noServices {
+  padding-left: 30px;
+}
+.runChildren {
+  position: relative;
+  padding-left: 22px;
+}
+/* Align the tree guide with the centre of the disclosure icon. */
+.runChildren::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 16px;
+  width: 1px;
+  background: var(--stroke);
+}
+.runItem span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.runItem code {
+  flex: none;
+}
+.runItem code,
+#runHead code {
+  font:
+    12px Menlo,
+    monospace;
+  color: var(--muted);
+}
+.runBranch small,
+.runItem small {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.runItem[aria-pressed='true'],
+.runTools button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+#runGroup:not([hidden]) {
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--stroke);
+  flex-wrap: wrap;
+}
+#runGroup[hidden] {
+  display: none;
+}
+#runGroup b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#runGroup small,
+#runHead small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#runGroup > div,
+#runHead,
+#runHead > div {
+  flex-wrap: wrap;
+}
+#runGroup button,
+#runHead button:not(.primary) {
+  border: 1px solid var(--stroke);
+  padding: 5px 10px;
+}
+#runHead .runStop {
+  color: var(--danger);
+}
+#runConsole:not([hidden]) {
+  flex: 1;
+  padding: 18px 22px 0;
+  overflow: auto;
+}
+#runHead {
+  justify-content: space-between;
+  gap: 5px;
+}
+#runHead strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+#runHead small {
+  flex: 1 0 100%;
+  font-variant-numeric: tabular-nums;
+}
+#runHead .runAccess {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#runHead .runAccess code {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#runHead .runAccess button {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: transparent;
+  white-space: nowrap;
+}
+#runHead .runAccess button:hover {
+  border-color: var(--accent);
+}
+.stateLabel {
+  color: var(--signal, var(--muted));
+  font-size: 12px;
+  font-weight: 600;
+}
+#runProblem:not(:empty),
+#runConfigError:not(:empty) {
+  color: var(--danger);
+  padding: 8px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.runTools {
+  gap: 4px;
+  margin: 16px 0 10px;
+  flex-wrap: wrap;
+}
+.runTools input {
+  margin-left: auto;
+  width: clamp(94px, 20%, 245px);
+  padding: 5px 9px;
+}
+.runTools button,
+#logFoot button {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 6px 8px;
+}
+#logSurface {
+  flex: 1;
+  position: relative;
+  min-height: 110px;
+  background: light-dark(#142032, #101419);
+  border-radius: 10px;
+  color: #d7e3f5;
+}
+#logBody {
+  overflow: auto;
+  position: absolute;
+  inset: 0;
+  padding: 14px 0;
+  font:
+    12px/1.85 Menlo,
+    Monaco,
+    monospace;
+  color-scheme: dark;
+  user-select: text;
+  cursor: text;
+  scrollbar-width: thin;
+}
+#logBody > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  padding-right: 14px;
+}
+#logBody > div:hover {
+  background: #ffffff09;
+}
+#logBody time {
+  color: #8fa4bf;
+  text-align: center;
+  border-right: 1px solid #ffffff19;
+  user-select: none;
+}
+#logBody span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 14px;
+}
+#logBody p {
+  color: #9caec4;
+  padding: 16px 20px;
+}
+#logBody .event {
+  color: #7ccee8;
+}
+#logBody .logWarn {
+  color: #f6ce82;
+}
+#logBody .logError {
+  color: #ffaba6;
+  background: #f4676414;
+}
+#followLogs {
+  position: absolute;
+  right: 15px;
+  bottom: 12px;
+  background: #254679;
+  color: white;
+}
+#logFoot {
+  justify-content: space-between;
+  padding: 6px var(--corner-space, 0px) 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#inspectLogs {
+  color: var(--accent);
+  font-weight: 550;
+}
+#runDock:not([hidden]) {
+  height: min(310px, 40vh);
+  flex: none;
+  position: relative;
+  border-top: 1px solid var(--stroke);
+  background: var(--surface);
+}
+#runDock #runConsole {
+  padding: 10px 16px 0;
+}
+#runDock #runHead strong {
+  font-size: 14px;
+}
+#runDock #runHead small {
+  display: none;
+}
+#runDock .runTools {
+  margin: 5px 0;
+}
+#dockGrip {
+  position: absolute;
+  top: -5px;
+  height: 11px;
+  width: 100%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+#dockGrip::before {
+  content: '';
+  display: block;
+  width: 54px;
+  height: 4px;
+  border-radius: 5px;
+  margin: 3px auto;
+  background: var(--field-stroke);
+}
+#dockGrip:hover::before {
+  background: var(--brand);
+}
+#runDialog p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+#runDialog .row {
+  margin-top: 20px;
+}
+#runDialog .runCheck {
+  display: flex;
+  margin: 12px 0;
+}
+#runLabelHint {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+#runLabel,
+#runPort {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+}
+.chat-split #runtimePage:not([hidden]) {
+  grid-template-columns: var(--chat-left) var(--chat-right);
+  justify-content: space-between;
+}
+@media (max-width: 1190px) {
+  header .mode {
+    display: none;
+  }
+  header {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  #workspaces button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1030px) {
+  #appearance span {
+    display: none;
+  }
+  #workspaces svg {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    padding-block: 6px 0;
+  }
+  #workspaces {
+    order: 3;
+    width: 100%;
+    height: 38px;
+    justify-content: center;
+  }
+  #workspaces button {
+    padding-inline: 20px;
+  }
+  #workspaces svg {
+    display: block;
+  }
+  #runGroup:not([hidden]) {
+    padding: 10px 12px;
+  }
+  #runConsole:not([hidden]) {
+    padding: 10px 12px 0;
+  }
+  .runTools input {
+    margin: 0;
+  }
+}
+@media (max-width: 700px) {
+  #runtimePage:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  #runSidebar {
+    flex: none;
+    height: clamp(163px, 30vh, 260px);
+    padding: 0 9px;
+    border-bottom: 1px solid var(--stroke);
+  }
+  .runGroupTitle {
+    min-height: 37px;
+  }
+  .runFilters {
+    margin-bottom: 3px;
+  }
+  #runWorkspace {
+    flex: 1;
+    min-height: 365px;
+  }
+  #runGroup:not([hidden]) {
+    min-height: 0;
+    padding-block: 6px;
+  }
+  #runGroup b {
+    font-size: 14px;
+  }
+  #runHead strong {
+    font-size: 14px;
+  }
+  #logBody {
+    font-size: 11px;
+  }
+  #logBody > div {
+    grid-template-columns: 70px auto;
+  }
+  #logBody span {
+    padding-left: 8px;
+  }
+  .runTools {
+    margin: 6px 0;
+  }
+  #runDock:not([hidden]) {
+    height: 45vh;
+  }
+}
+@media (max-width: 490px) {
+  header {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  #workspaces button {
+    padding-inline: 10px;
+  }
+  .runTools button {
+    padding-inline: 5px;
+  }
+}
+
+@media (max-height: 680px) {
+  body:has(#runDock:not([hidden])) aside {
+    overflow-y: auto;
+  }
+  body:has(#runDock:not([hidden])) #compose {
+    min-height: 150px;
+  }
+}
+@media (max-width: 700px) {
+  #runHead small {
+    line-height: 1.6;
+  }
+  .runTools input {
+    flex: 1;
+    min-width: 88px;
+  }
+  .runTools {
+    row-gap: 0;
+  }
+  #logFoot {
+    padding-block: 1px;
+  }
+}
+
+#launchProject {
+  margin-left: auto;
+  padding: 0 11px;
+  white-space: nowrap;
+}
+#runSummary {
+  margin-top: auto;
+  padding: 10px 6px;
+  border-top: 1px solid var(--stroke);
+  color: var(--muted);
+  font-size: 12px;
+}
+.runBranch.noServices b {
+  color: var(--muted);
+  font-size: 13px;
+}
+#launchDialog {
+  width: min(460px, 94%);
+  max-height: min(86dvh, 720px);
+  padding: 20px 22px;
+}
+#launchDialog .launchBar,
+#projectChoices button,
+.launchOption,
+.launchOption label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+#launchDialog h2 {
+  font-size: 18px;
+}
+#launchDialog h3 {
+  margin: 6px 0 16px;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+#launchDialog small,
+#launchDialog code,
+#launchDialog p,
+#projectStep label,
+#launchCount {
+  color: var(--muted);
+  font-size: 12px;
+}
+#launchDialog code {
+  font-family: Menlo, monospace;
+}
+#projectStep label {
+  margin: 14px 0 6px;
+}
+#launchSearch {
+  width: 100%;
+  border: 1px solid var(--field-stroke);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font: inherit;
+  background: var(--control);
+  color: inherit;
+}
+#projectChoices,
+#serviceChoices {
+  margin-top: 10px;
+  max-height: min(45dvh, 390px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#projectChoices button {
+  width: 100%;
+  padding: 11px 10px;
+  text-align: left;
+}
+#projectChoices button b {
+  overflow-wrap: anywhere;
+}
+#projectChoices button small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#projectChoices button span {
+  font-size: 18px;
+  color: var(--muted);
+}
+#projectChoices button:focus-visible {
+  outline-offset: -2px;
+}
+#changeProject,
+#selectServices,
+.launchOption button {
+  color: var(--accent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#changeProject {
+  padding-left: 0;
+}
+.launchOption {
+  padding: 0 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.launchOption:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+.launchOption label {
+  margin: 0;
+  flex: 1;
+  padding: 12px 0;
+  cursor: pointer;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.launchOption label:has(input:disabled) {
+  cursor: default;
+  color: var(--muted);
+}
+.launchOption input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+}
+.launchOption label small {
+  display: block;
+  margin-top: 3px;
+}
+.launchOption > small {
+  white-space: nowrap;
+}
+.launchFooter {
+  margin-top: 12px;
+}
+#launchDialog #launchError:not(:empty) {
+  color: var(--danger);
+  margin-top: 12px;
+}
+@media (max-width: 700px) {
+  #runSummary {
+    display: none;
+  }
+  #launchDialog {
+    padding: 14px;
+  }
+  #launchProject {
+    padding-block: 4px;
+  }
+}

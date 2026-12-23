@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="demo" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolphin智能体中心</title>
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="runview.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="assets/dolphin.png" width="30" height="30" alt="">Dolphin智能体中心</div>
+  <span class="mode" id="mode">交互演示</span>
+  <div class="spacer"></div>
+  <button id="modelSettings" aria-haspopup="dialog" aria-controls="modelDialog" disabled>
+    模型设置
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div id="appearance" role="group" aria-label="外观">
+    <button data-choice="light" aria-label="浅色" title="浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>浅色</span></button>
+    <button data-choice="dark" aria-label="深色" title="深色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span>深色</span></button>
+    <button data-choice="system" aria-label="跟随系统" title="跟随系统"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg><span>跟随系统</span></button>
+  </div>
+  <button id="refresh"></button>
+</header>
+<nav><button id="talk">调度对话</button><button id="kanban">任务看板</button></nav>
+<main>
+  <aside>
+    <div class="bar">
+      <h2>调度对话</h2>
+      <div id="executionMode" role="group" aria-label="执行模式">
+        <button data-mode-choice="single" aria-pressed="true">任务</button>
+        <button data-mode-choice="planning" aria-pressed="false">规划</button>
+      </div>
+      <select id="complexity" aria-label="需求类型" title="新增至少 3 张数据表，或修改至少 5 张不同的已有表，按复杂需求处理">
+        <option value="normal">普通需求</option>
+        <option value="complex">复杂需求</option>
+        <option value="auto" selected>自动判断</option>
+      </select>
+    </div>
+    <div id="destination" class="picker" role="group" aria-label="发布到项目"></div>
+    <p id="destinationName" hidden></p>
+    <form id="compose">
+      <label id="predecessorField" hidden>前置任务<select id="predecessor" aria-label="前置任务"></select></label>
+      <label id="reuseField" hidden><input id="reuseThread" type="checkbox" checked>沿用前置任务的对话和模型</label>
+      <div class="fileList" id="draftFiles"></div>
+      <textarea id="draft" aria-label="新需求" maxlength="4000" disabled placeholder="描述你想完成的事，或拖入文件、粘贴截图…"></textarea>
+      <div id="draftStatus" class="hint"></div>
+      <div class="row"><button type="button" class="attach" aria-label="添加需求附件" title="添加文件或图片">＋</button><input type="file" multiple hidden><span class="hint" id="count">0 / 4000</span><button class="primary" id="send" type="submit">发布需求 ↑</button></div>
+    </form>
+    <div id="notice" role="status"></div>
+  </aside>
+  <section>
+    <div class="toolbar">
+      <h1>任务看板</h1>
+      <div id="filter" class="picker" role="group" aria-label="筛选项目"></div>
+      <div id="activityTotals" hidden></div>
+      <select id="statusFilter" aria-label="任务状态"></select>
+    </div>
+    <div id="board"></div>
+    <div id="detail" role="region" aria-labelledby="room" hidden>
+      <div class="bar">
+        <h2 id="room"></h2>
+        <button id="showProposal" aria-expanded="false" aria-controls="proposal" hidden>查看方案书</button>
+        <button id="showSubtasks" aria-expanded="false" aria-controls="subtasks" hidden>查看子任务</button>
+        <button id="close" aria-label="关闭卡片详情">✕</button>
+      </div>
+      <div id="messages">
+        <div id="ticketHeading">
+          <button id="editTitle" type="button" title="修改卡片标题">
+            <strong id="ticketTitle"></strong>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>改名</span>
+          </button>
+          <form id="renameForm" hidden>
+            <div class="row">
+              <input id="titleInput" aria-label="卡片标题" maxlength="60" required autocomplete="off">
+              <button type="button" id="cancelTitle">取消</button>
+              <button class="primary" id="saveTitle">保存</button>
+            </div>
+            <p id="titleError" role="alert"></p>
+          </form>
+        </div>
+        <div id="messageContent"></div>
+      </div>
+      <div id="actions" class="actions"></div>
+      <form id="respond">
+        <div id="questions" aria-live="polite" hidden></div>
+        <div class="fileList" id="replyFiles"></div>
+        <textarea id="reply" rows="3" aria-label="回复当前需求" maxlength="4000"></textarea>
+        <div id="replyDraftStatus" class="hint"></div>
+        <div class="row"><button type="button" class="attach" aria-label="添加回复附件" title="添加文件或图片">＋</button><input type="file" multiple hidden><span id="recipient" class="hint"></span><div class="spacer"></div><button class="primary" id="respondButton">发送回复 ↑</button></div>
+      </form>
+      <div id="detailNotice" role="status"></div>
+    </div>
+    <div id="proposal" class="reader" role="region" aria-labelledby="proposalTitle" hidden>
+      <div class="bar">
+        <h2 id="proposalTitle">方案书</h2>
+        <select id="proposalVersion" aria-label="方案版本"></select>
+        <button id="closeProposal" aria-label="关闭方案书">✕</button>
+      </div>
+      <article id="proposalBody" aria-labelledby="proposalTitle" tabindex="0"></article>
+    </div>
+    <div id="subtasks" class="reader" role="region" aria-labelledby="subtasksTitle" hidden>
+      <div class="bar">
+        <h2 id="subtasksTitle">子任务</h2>
+        <select id="subtaskPicker" aria-label="选择子任务"></select>
+        <button id="closeSubtasks" aria-label="关闭子任务">✕</button>
+      </div>
+      <article id="subtasksBody" aria-labelledby="subtasksTitle" tabindex="0"></article>
+    </div>
+  </section>
+</main>
+<dialog id="returnDialog">
+  <form id="feedback">
+    <h2>退回修改</h2>
+    <label>退回到<select id="backTo"></select></label>
+    <label>原因和复查要求<textarea rows="4" maxlength="4000" id="reason" required placeholder="哪里没达到预期？怎样才算修好？"></textarea></label>
+    <div class="row"><button id="cancel" type="button">取消</button><button class="primary">确认退回</button></div>
+  </form>
+</dialog>
+<dialog id="modelDialog" aria-labelledby="modelTitle">
+  <form id="modelForm">
+    <h2 id="modelTitle">模型与后台权限</h2>
+    <label>调度模型<select id="dispatchModel" aria-describedby="dispatchInfo"></select></label>
+    <p id="dispatchInfo">发布时根据正文生成短名称和 25 字以内的一句话描述，不读取附件。选择「自动判断」时同时判断复杂度。</p>
+    <label>普通需求执行模型<select id="normalModel"></select></label>
+    <label>复杂需求执行模型<select id="complexModel"></select></label>
+    <p id="modelInfo">新增至少 3 张数据表，或修改至少 5 张不同的已有表，按复杂需求处理。沿用前置对话时保留原模型。指定执行模型时使用高推理强度。设置适用于本机所有项目的新需求。</p>
+    <label>后台执行权限<select id="permission"></select></label>
+    <p id="permissionInfo"></p>
+    <p id="modelError" role="alert"></p>
+    <div class="row"><button id="cancelModel" type="button">取消</button><button class="primary" id="saveModel">保存</button></div>
+  </form>
+</dialog>
+<dialog id="preview">
+  <div class="row"><strong id="previewName"></strong><button id="dismissPreview" aria-label="关闭预览">✕</button></div>
+  <div id="previewBody"></div>
+  <div class="row"><span class="hint" id="previewSize"></span><a id="saveFile" hidden>下载副本</a></div>
+</dialog>
+<script src="flow.js"></script>
+<script src="attachments.js"></script>
+<script src="composer.js"></script>
+<script src="runview.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

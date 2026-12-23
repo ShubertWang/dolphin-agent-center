@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "category": { "type": "string", "maxLength": 16 },
+    "complexity": { "type": "string", "enum": ["normal", "complex"] },
+    "newTableCount": { "type": "integer", "minimum": 0 },
+    "changedTableCount": { "type": "integer", "minimum": 0 },
+    "title": { "type": "string", "maxLength": 24 },
+    "description": { "type": "string", "maxLength": 25 }
+  },
+  "required": ["category", "complexity", "newTableCount", "changedTableCount", "title", "description"],
+  "additionalProperties": false
+}
